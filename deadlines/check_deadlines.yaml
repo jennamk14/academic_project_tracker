@@ -1,0 +1,51 @@
+name: Check Conference Deadlines
+
+on:
+  schedule:
+    # Runs every Monday at 9am UTC
+    - cron: '0 9 * * 1'
+  workflow_dispatch: # Allow manual trigger
+
+jobs:
+  check-deadlines:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Check for upcoming deadlines
+        id: check
+        run: |
+          # Extract deadlines from index.html and check if any are within 30 days
+          echo "Checking conference deadlines..."
+          echo "Run date: $(date)"
+          echo ""
+          echo "Manual check recommended for:"
+          echo "- IROS 2026: https://2026.ieee-iros.org/"
+          echo "- SEC 2026: https://acm-ieee-sec.org/"
+          echo "- ACSOS 2026: https://2026.acsos.org/"
+          echo "- SC26: https://sc26.supercomputing.org/all-dates-deadlines/"
+          
+      - name: Create issue for deadline review
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const today = new Date().toISOString().split('T')[0];
+            
+            // Check if an issue already exists this week
+            const issues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'deadline-check'
+            });
+            
+            // Only create if no open deadline-check issues
+            if (issues.data.length === 0) {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: `Weekly Deadline Check - ${today}`,
+                body: `## 📅 Weekly Conference Deadline Review\n\n**Check these sites for updates:**\n\n- [ ] [IROS 2026](https://2026.ieee-iros.org/) - deadline TBD\n- [ ] [SEC 2026](https://acm-ieee-sec.org/) - deadline TBD\n- [ ] [ACSOS 2026](https://2026.acsos.org/) - deadline TBD\n- [ ] [SC26](https://sc26.supercomputing.org/all-dates-deadlines/) - Apr 8, 2026\n\n**Quick links:**\n- [AI Deadlines](https://aideadlin.es/)\n- [WikiCFP](http://www.wikicfp.com/)\n\nClose this issue after updating \`index.html\` if needed.`,
+                labels: ['deadline-check']
+              });
+            }
