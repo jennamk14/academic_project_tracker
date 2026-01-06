@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5050/api';
 
 // Projects
 export const projectsApi = {
@@ -13,12 +13,14 @@ export const projectsApi = {
 
 // Tasks
 export const tasksApi = {
-  getByProject: (projectId, filters) => 
+  getByProject: (projectId, filters) =>
     axios.get(`${API_BASE_URL}/tasks/project/${projectId}`, { params: filters }),
   getById: (id) => axios.get(`${API_BASE_URL}/tasks/${id}`),
   create: (data) => axios.post(`${API_BASE_URL}/tasks`, data),
   update: (id, data) => axios.put(`${API_BASE_URL}/tasks/${id}`, data),
   updateStatus: (id, status) => axios.patch(`${API_BASE_URL}/tasks/${id}/status`, { status }),
+  archive: (id) => axios.patch(`${API_BASE_URL}/tasks/${id}/archive`),
+  unarchive: (id) => axios.patch(`${API_BASE_URL}/tasks/${id}/unarchive`),
   delete: (id) => axios.delete(`${API_BASE_URL}/tasks/${id}`)
 };
 

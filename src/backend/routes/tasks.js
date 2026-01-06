@@ -118,6 +118,35 @@ router.patch('/:taskId/status', async (req, res) => {
   }
 });
 
+// Archive task
+router.patch('/:taskId/archive', async (req, res) => {
+  try {
+    const { taskId } = req.params;
+    const task = await Task.getById(taskId);
+
+    if (!task) {
+      return res.status(404).json({ error: 'Task not found' });
+    }
+
+    await Task.archive(taskId);
+    res.json({ message: 'Task archived' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Unarchive task
+router.patch('/:taskId/unarchive', async (req, res) => {
+  try {
+    const { taskId } = req.params;
+    await Task.unarchive(taskId);
+    const task = await Task.getById(taskId);
+    res.json(task);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // Delete task
 router.delete('/:taskId', async (req, res) => {
   try {

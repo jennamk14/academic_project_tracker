@@ -47,11 +47,11 @@ export const useTasks = (projectId) => {
 
   const deleteTask = useCallback(async (taskId) => {
     try {
-      await tasksApi.delete(taskId);
+      await tasksApi.archive(taskId);
       setTasks(tasks.filter(t => t.id !== taskId));
     } catch (err) {
       setError(err.message);
-      console.error('Failed to delete task:', err);
+      console.error('Failed to archive task:', err);
     }
   }, [tasks]);
 

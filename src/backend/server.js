@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { initializeDatabase } from './models/database.js';
+import { seedProjects } from './models/seedProjects.js';
 
 // Import routes
 import projectRoutes from './routes/projects.js';
@@ -25,8 +26,9 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
-// Initialize database
+// Initialize database and seed data
 await initializeDatabase();
+await seedProjects();
 
 // Health check
 app.get('/api/health', (req, res) => {

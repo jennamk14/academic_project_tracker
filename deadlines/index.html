@@ -202,8 +202,8 @@
     <div class="container">
         <header>
             <h1>📅 Conference Deadlines</h1>
-            <p class="subtitle">Tracking deadlines for robotics, systems, and CV conferences</p>
-            <p class="updated">Last updated: January 5, 2026</p>
+            <p class="subtitle">Tracking deadlines for ML, robotics, systems, and CV conferences</p>
+            <p class="updated">Last updated: January 6, 2026</p>
         </header>
         
         <div class="conferences" id="conferences"></div>
@@ -215,7 +215,37 @@
 
     <script>
         const conferences = [
-            // Robotics
+            // Machine Learning
+            {
+                short: "NeurIPS",
+                name: "Neural Information Processing Systems",
+                deadline: "2026-05-15T23:59:00-12:00",
+                conf_date: "Dec 6-12, 2026",
+                location: "Sydney, Australia",
+                url: "https://neurips.cc/Conferences/2026/",
+                tags: ["ml"]
+            },
+            {
+                short: "ICML",
+                name: "International Conference on Machine Learning",
+                deadline: "2026-01-28T23:59:00-12:00",
+                conf_date: "July 6-11, 2026",
+                location: "Seoul, South Korea",
+                url: "https://icml.cc/Conferences/2026/",
+                note: "Abstract deadline Jan 23",
+                tags: ["ml"]
+            },
+            {
+                short: "ICLR",
+                name: "International Conference on Learning Representations",
+                deadline: "2025-09-24T23:59:00-12:00",
+                conf_date: "April 24-28, 2026",
+                location: "Rio de Janeiro, Brazil",
+                url: "https://iclr.cc/Conferences/2026/",
+                note: "Deadline passed (Abstract deadline Sept 19)",
+                tags: ["ml"]
+            },
+            // Computer Vision
             {
                 short: "CVPR",
                 name: "IEEE/CVF Conference on Computer Vision and Pattern Recognition",
@@ -226,6 +256,17 @@
                 note: "Deadline passed",
                 tags: ["cv"]
             },
+            {
+                short: "ECCV",
+                name: "European Conference on Computer Vision",
+                deadline: "2026-03-06T23:59:00-12:00",
+                conf_date: "Sept 29 - Oct 4, 2026",
+                location: "Malmö, Sweden",
+                url: "https://eccv.ecva.net/",
+                note: "Biennial (even years)",
+                tags: ["cv"]
+            },
+            // Robotics
             {
                 short: "ICRA",
                 name: "IEEE International Conference on Robotics and Automation",
@@ -269,18 +310,18 @@
                 note: "Deadline TBD",
                 tags: ["robotics", "ml"]
             },
-            // Computer Vision
             {
-                short: "ECCV",
-                name: "European Conference on Computer Vision",
-                deadline: "2026-03-06T23:59:00-12:00",
-                conf_date: "Sept 29 - Oct 4, 2026",
-                location: "Malmö, Sweden",
-                url: "https://eccv.ecva.net/",
-                note: "Biennial (even years)",
-                tags: ["cv"]
+                short: "ICUAS",
+                name: "International Conference on Unmanned Aircraft Systems",
+                deadline: null,
+                deadline_estimate: "~March 2026",
+                conf_date: "June 15-18, 2026",
+                location: "Corfu, Greece",
+                url: "https://icuas.com/",
+                note: "Deadline TBD",
+                tags: ["robotics", "uav"]
             },
-            // Systems
+            // Systems / Edge Computing
             {
                 short: "SenSys",
                 name: "International Conference on Embedded AI and Sensing Systems",
@@ -290,6 +331,47 @@
                 url: "https://sensys.acm.org/2026/",
                 note: "Deadline passed (merged SenSys+IPSN+IoTDI)",
                 tags: ["systems", "edge"]
+            },
+            {
+                short: "NSDI",
+                name: "USENIX Symposium on Networked Systems Design and Implementation",
+                deadline: "2025-09-18T23:59:00-08:00",
+                conf_date: "May 4-6, 2026",
+                location: "Renton, WA",
+                url: "https://www.usenix.org/conference/nsdi26/",
+                note: "Fall deadline (Spring passed). Abstract due Sept 11",
+                tags: ["systems", "networking"]
+            },
+            {
+                short: "OSDI",
+                name: "USENIX Symposium on Operating Systems Design and Implementation",
+                deadline: "2025-12-11T23:59:00-05:00",
+                conf_date: "July 13-15, 2026",
+                location: "Seattle, WA",
+                url: "https://www.usenix.org/conference/osdi26/",
+                note: "Abstract due Dec 4",
+                tags: ["systems", "os"]
+            },
+            {
+                short: "EuroSys",
+                name: "European Conference on Computer Systems",
+                deadline: "2025-10-22T23:59:00-12:00",
+                conf_date: "March 30 - April 3, 2026",
+                location: "Rotterdam, Netherlands",
+                url: "https://www.eurosys.org/",
+                note: "Fall review cycle",
+                tags: ["systems"]
+            },
+            {
+                short: "MLSys",
+                name: "Conference on Machine Learning and Systems",
+                deadline: null,
+                deadline_estimate: "~Nov 2025",
+                conf_date: "May 17-22, 2026",
+                location: "Bellevue, WA",
+                url: "https://mlsys.org/",
+                note: "Deadline TBD",
+                tags: ["systems", "ml"]
             },
             {
                 short: "SC",
