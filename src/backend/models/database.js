@@ -7,7 +7,7 @@ const dbPath = path.join(__dirname, '../../..', 'database', 'project_tracker.db'
 
 let db = null;
 
-// Simple SQLite wrapper
+// Simple SQLite wrapper for async operations
 class Database {
   constructor(sqlite3Db) {
     this.db = sqlite3Db;
@@ -49,20 +49,6 @@ class Database {
     });
   }
 
-  prepare(sql) {
-    const stmt = this.db.prepare(sql);
-    return {
-      run: (...params) => {
-        return new Promise((resolve, reject) => {
-          stmt.run(...params, function(err) {
-            if (err) reject(err);
-            else resolve({ id: this.lastID, changes: this.changes });
-          });
-        });
-      }
-    };
-  }
-
   close() {
     return new Promise((resolve, reject) => {
       this.db.close((err) => {
@@ -73,22 +59,26 @@ class Database {
   }
 }
 
-export async function initializeDatabase() {
-  try {
-    db = new Database(new sqlite3.Database(dbPath));
+export function initializeDatabase() {
+  return new Promise((resolve, reject) => {
+    const sqlite3Db = new sqlite3.Database(dbPath, async (err) => {
+      if (err) {
+        reject(err);
+        return;
+      }
 
-    // Enable foreign keys
-    await db.exec('PRAGMA foreign_keys = ON');
-
-    // Create tables
-    await createTables();
-    
-    console.log('✓ Database initialized at', dbPath);
-    return db;
-  } catch (error) {
-    console.error('Database initialization error:', error);
-    throw error;
-  }
+      db = new Database(sqlite3Db);
+      
+      try {
+        await db.run('PRAGMA foreign_keys = ON');
+        await createTables();
+        console.log('✓ Database initialized at', dbPath);
+        resolve(db);
+      } catch (error) {
+        reject(error);
+      }
+    });
+  });
 }
 
 export async function createTables() {
@@ -181,6 +171,17 @@ export async function createTables() {
       FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE
     );
 
+    CREATE TABLE IF NOT EXISTS checklist_items (
+      id TEXT PRIMARY KEY,
+      task_id TEXT NOT NULL,
+      content TEXT NOT NULL,
+      completed INTEGER DEFAULT 0,
+      position INTEGER DEFAULT 0,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE
+    );
+
     CREATE TABLE IF NOT EXISTS integration_links (
       id TEXT PRIMARY KEY,
       task_id TEXT,
@@ -205,11 +206,43 @@ export async function createTables() {
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
 
+    CREATE TABLE IF NOT EXISTS goals (
+      id TEXT PRIMARY KEY,
+      goal_type TEXT NOT NULL CHECK(goal_type IN ('weekly', 'monthly', 'yearly')),
+      title TEXT,
+      description TEXT,
+      start_date DATE,
+      end_date DATE,
+      status TEXT DEFAULT 'active' CHECK(status IN ('active', 'completed', 'archived')),
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS goal_tasks (
+      goal_id TEXT NOT NULL,
+      task_id TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (goal_id, task_id),
+      FOREIGN KEY (goal_id) REFERENCES goals(id) ON DELETE CASCADE,
+      FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS goal_projects (
+      goal_id TEXT NOT NULL,
+      project_id TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (goal_id, project_id),
+      FOREIGN KEY (goal_id) REFERENCES goals(id) ON DELETE CASCADE,
+      FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
+    );
+
     CREATE INDEX IF NOT EXISTS idx_tasks_project ON tasks(project_id);
     CREATE INDEX IF NOT EXISTS idx_tasks_status ON tasks(status);
     CREATE INDEX IF NOT EXISTS idx_tasks_due_date ON tasks(due_date);
     CREATE INDEX IF NOT EXISTS idx_attachments_task ON attachments(task_id);
     CREATE INDEX IF NOT EXISTS idx_comments_task ON comments(task_id);
+    CREATE INDEX IF NOT EXISTS idx_goals_type ON goals(goal_type);
+    CREATE INDEX IF NOT EXISTS idx_goals_dates ON goals(start_date, end_date);
   `;
 
   try {

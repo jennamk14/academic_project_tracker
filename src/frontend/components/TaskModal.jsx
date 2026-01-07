@@ -1,23 +1,100 @@
 import React, { useState, useEffect } from 'react';
-import { projectsApi } from '../utils/api.js';
+import { projectsApi, checklistApi } from '../utils/api.js';
+import { linkifyText } from '../utils/linkify.jsx';
+import { TagEditor } from './TagEditor.jsx';
 
 export const TaskModal = ({ task, isOpen, onClose, onSave, currentProjectId }) => {
   const [formData, setFormData] = useState(task || {});
   const [projects, setProjects] = useState([]);
+  const [checklistItems, setChecklistItems] = useState([]);
+  const [newChecklistItem, setNewChecklistItem] = useState('');
 
   useEffect(() => {
     if (isOpen) {
       loadProjects();
       setFormData(task || { projectId: currentProjectId });
+      if (task?.id) {
+        loadChecklist();
+      } else {
+        setChecklistItems([]);
+      }
     }
   }, [task, isOpen, currentProjectId]);
 
   const loadProjects = async () => {
     try {
       const response = await projectsApi.getAll();
-      setProjects(response.data);
+      // Filter out archived projects by default
+      const activeProjects = response.data.filter(p => !p.archived);
+      setProjects(activeProjects);
     } catch (error) {
       console.error('Failed to load projects:', error);
+    }
+  };
+
+  const loadChecklist = async () => {
+    try {
+      const response = await checklistApi.getByTask(task.id);
+      setChecklistItems(response.data || []);
+    } catch (error) {
+      console.error('Failed to load checklist:', error);
+    }
+  };
+
+  const addChecklistItem = async () => {
+    if (!newChecklistItem.trim()) return;
+    
+    if (task?.id) {
+      // If task exists, save to backend
+      try {
+        await checklistApi.create({
+          taskId: task.id,
+          content: newChecklistItem,
+          position: checklistItems.length
+        });
+        await loadChecklist();
+        setNewChecklistItem('');
+      } catch (error) {
+        console.error('Failed to add checklist item:', error);
+      }
+    } else {
+      // If new task, keep in local state for now
+      setChecklistItems([...checklistItems, {
+        id: `temp-${Date.now()}`,
+        content: newChecklistItem,
+        completed: 0,
+        position: checklistItems.length
+      }]);
+      setNewChecklistItem('');
+    }
+  };
+
+  const toggleChecklistItem = async (itemId, currentCompleted) => {
+    if (task?.id) {
+      try {
+        await checklistApi.update(itemId, { completed: currentCompleted ? 0 : 1 });
+        await loadChecklist();
+      } catch (error) {
+        console.error('Failed to toggle checklist item:', error);
+      }
+    } else {
+      // Update local state
+      setChecklistItems(checklistItems.map(item =>
+        item.id === itemId ? { ...item, completed: currentCompleted ? 0 : 1 } : item
+      ));
+    }
+  };
+
+  const deleteChecklistItem = async (itemId) => {
+    if (task?.id && !itemId.toString().startsWith('temp-')) {
+      try {
+        await checklistApi.delete(itemId);
+        await loadChecklist();
+      } catch (error) {
+        console.error('Failed to delete checklist item:', error);
+      }
+    } else {
+      setChecklistItems(checklistItems.filter(item => item.id !== itemId));
     }
   };
 
@@ -73,9 +150,71 @@ export const TaskModal = ({ task, isOpen, onClose, onSave, currentProjectId }) =
               value={formData.description || ''}
               onChange={handleChange}
               rows="3"
+              placeholder="Add links to Google Docs, Overleaf, GitHub, etc..."
               className="w-full px-3 py-2 border border-gray-300 rounded-lg"
             />
+            {formData.description && (
+              <div className="mt-2 p-3 bg-gray-50 rounded-lg text-sm text-gray-700">
+                <div className="font-medium mb-1 text-gray-600">Preview:</div>
+                <div className="space-y-1">{linkifyText(formData.description)}</div>
+              </div>
+            )}
           </div>
+
+          {/* Checklist Section */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Checklist ({checklistItems.filter(i => i.completed).length}/{checklistItems.length} completed)
+            </label>
+            <div className="space-y-2 mb-3">
+              {checklistItems.map((item) => (
+                <div key={item.id} className="flex items-start gap-2 bg-gray-50 p-2 rounded">
+                  <input
+                    type="checkbox"
+                    checked={item.completed === 1}
+                    onChange={() => toggleChecklistItem(item.id, item.completed)}
+                    className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-500 focus:ring-blue-500 cursor-pointer"
+                  />
+                  <span className={`flex-1 text-sm ${
+                    item.completed ? 'line-through text-gray-400' : 'text-gray-700'
+                  }`}>
+                    {item.content}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => deleteChecklistItem(item.id)}
+                    className="text-red-500 hover:text-red-700 text-xs"
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={newChecklistItem}
+                onChange={(e) => setNewChecklistItem(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addChecklistItem())}
+                placeholder="Add a checklist item..."
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm"
+              />
+              <button
+                type="button"
+                onClick={addChecklistItem}
+                className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm font-medium"
+              >
+                + Add
+              </button>
+            </div>
+          </div>
+
+          {/* Tags Section */}
+          {task?.id && (
+            <div>
+              <TagEditor taskId={task.id} />
+            </div>
+          )}
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">

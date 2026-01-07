@@ -4,6 +4,7 @@ import { ProjectBoard } from './ProjectBoard.jsx';
 import { Whiteboard } from './Whiteboard.jsx';
 import { AllTasksView } from './AllTasksView.jsx';
 import { ProjectsOverview } from './ProjectsOverview.jsx';
+import { ErrorBoundary } from '../components/ErrorBoundary.jsx';
 import { Goals } from './Goals.jsx';
 import { Deadlines } from './Deadlines.jsx';
 
@@ -248,42 +249,11 @@ export const Dashboard = () => {
           <Whiteboard />
         ) : currentView === 'task-board' && selectedProjectId ? (
           <>
-            {/* Project Header */}
-            <div className="bg-dark-surface border-b border-dark-border px-8 py-6">
-              <div className="flex items-start justify-between">
-                <div>
-                  <h2 className="text-3xl font-bold text-dark-text-primary mb-2">
-                    {selectedProject?.name}
-                  </h2>
-                  <div className="flex items-center gap-4 text-sm">
-                    {selectedProject?.status && (
-                      <span className="px-3 py-1 bg-blue-600/20 text-blue-400 rounded-full font-medium">
-                        {selectedProject.status}
-                      </span>
-                    )}
-                    {selectedProject?.venue && (
-                      <span className="text-dark-text-secondary">
-                        📍 {selectedProject.venue}
-                      </span>
-                    )}
-                    {selectedProject?.priority !== undefined && selectedProject?.priority !== null && (
-                      <span className={`px-2 py-1 rounded text-xs font-semibold ${
-                        selectedProject.priority === 0 ? 'bg-red-600/20 text-red-400' :
-                        selectedProject.priority === 1 ? 'bg-orange-600/20 text-orange-400' :
-                        selectedProject.priority === 2 ? 'bg-yellow-600/20 text-yellow-400' :
-                        'bg-blue-600/20 text-blue-400'
-                      }`}>
-                        P{selectedProject.priority}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Kanban Board */}
+            {/* Kanban Board (multi-project tasks) */}
             <div className="flex-1 overflow-hidden">
-              <ProjectBoard projectId={selectedProjectId} />
+              <ErrorBoundary>
+                <ProjectBoard />
+              </ErrorBoundary>
             </div>
           </>
         ) : (

@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 import { getDatabase } from './database.js';
+import { normalizeDate } from '../utils/date.js';
 
 export class Conference {
   static async create(conferenceData) {
@@ -17,16 +18,19 @@ export class Conference {
       website = null
     } = conferenceData;
 
-    const stmt = await db.prepare(`
-      INSERT INTO conferences (
-        id, name, url, abstract_deadline, paper_deadline, 
-        notification_date, location, website, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
+    const abstract_deadline = normalizeDate(abstractDeadline);
+    const paper_deadline = normalizeDate(paperDeadline);
+    const notification_date = normalizeDate(notificationDate);
 
-    await stmt.run(
-      id, name, url, abstractDeadline, paperDeadline,
-      notificationDate, location, website, now, now
+    await db.run(
+      `INSERT INTO conferences (
+        id, name, url, abstract_deadline, paper_deadline,
+        notification_date, location, website, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id, name, url, abstract_deadline, paper_deadline,
+        notification_date, location, website, now, now
+      ]
     );
 
     return this.getById(id);
@@ -44,7 +48,10 @@ export class Conference {
   static async getAll() {
     const db = getDatabase();
     const conferences = await db.all(
-      'SELECT * FROM conferences ORDER BY abstract_deadline ASC, paper_deadline ASC'
+      `SELECT * FROM conferences
+       ORDER BY 
+         CASE WHEN COALESCE(paper_deadline, abstract_deadline) IS NULL THEN 1 ELSE 0 END,
+         COALESCE(paper_deadline, abstract_deadline) ASC`
     );
     return conferences || [];
   }
@@ -53,17 +60,25 @@ export class Conference {
     const db = getDatabase();
     const futureDate = new Date();
     futureDate.setDate(futureDate.getDate() + daysAhead);
+    // Use YYYY-MM-DD for reliable SQLite date() comparisons
+    const upperBound = futureDate.toISOString().slice(0, 10);
 
-    const conferences = await db.all(`
-      SELECT * FROM conferences
-      WHERE (abstract_deadline > datetime('now') AND abstract_deadline < ?)
-         OR (paper_deadline > datetime('now') AND paper_deadline < ?)
-      ORDER BY 
-        CASE 
-          WHEN abstract_deadline IS NOT NULL THEN abstract_deadline
-          ELSE paper_deadline
-        END ASC
-    `, [futureDate.toISOString(), futureDate.toISOString()]);
+    const conferences = await db.all(
+      `SELECT * FROM conferences
+       WHERE (
+         abstract_deadline IS NOT NULL
+         AND date(abstract_deadline) >= date('now')
+         AND date(abstract_deadline) <= date(?)
+       ) OR (
+         paper_deadline IS NOT NULL
+         AND date(paper_deadline) >= date('now')
+         AND date(paper_deadline) <= date(?)
+       )
+       ORDER BY 
+         CASE WHEN COALESCE(paper_deadline, abstract_deadline) IS NULL THEN 1 ELSE 0 END,
+         COALESCE(paper_deadline, abstract_deadline) ASC`,
+      [upperBound, upperBound]
+    );
 
     return conferences || [];
   }
@@ -82,8 +97,11 @@ export class Conference {
     for (const [key, value] of Object.entries(updates)) {
       const dbKey = key.replace(/([A-Z])/g, '_$1').toLowerCase();
       if (allowedFields.includes(dbKey)) {
+        const normalizedValue = ['abstract_deadline', 'paper_deadline', 'notification_date'].includes(dbKey)
+          ? normalizeDate(value)
+          : value;
         fields.push(`${dbKey} = ?`);
-        values.push(value);
+        values.push(normalizedValue);
       }
     }
 

@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 import { getDatabase } from './database.js';
+import { normalizeDate } from '../utils/date.js';
 
 export class Task {
   static async create(projectId, taskData) {
@@ -17,16 +18,17 @@ export class Task {
       priority = 'medium'
     } = taskData;
 
-    const stmt = await db.prepare(`
-      INSERT INTO tasks (
-        id, project_id, title, description, category_id, 
-        status, due_date, color, priority, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
+    const due_date = normalizeDate(dueDate);
 
-    await stmt.run(
-      id, projectId, title, description, categoryId,
-      status, dueDate, color, priority, now, now
+    await db.run(
+      `INSERT INTO tasks (
+        id, project_id, title, description, category_id,
+        status, due_date, color, priority, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id, projectId, title, description, categoryId,
+        status, due_date, color, priority, now, now
+      ]
     );
 
     return this.getById(id);
@@ -125,8 +127,9 @@ export class Task {
     for (const [key, value] of Object.entries(updates)) {
       const dbKey = key.replace(/([A-Z])/g, '_$1').toLowerCase();
       if (allowedFields.includes(dbKey)) {
+        const normalizedValue = dbKey === 'due_date' ? normalizeDate(value) : value;
         fields.push(`${dbKey} = ?`);
-        values.push(value);
+        values.push(normalizedValue);
       }
     }
 

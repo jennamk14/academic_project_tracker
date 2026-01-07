@@ -5,12 +5,17 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { initializeDatabase } from './models/database.js';
 import { seedProjects } from './models/seedProjects.js';
+import { seedConferences } from './models/seedConferences.js';
+import { assignColorsToProjects } from './models/assignProjectColors.js';
 
 // Import routes
 import projectRoutes from './routes/projects.js';
 import taskRoutes from './routes/tasks.js';
 import conferenceRoutes from './routes/conferences.js';
 import attachmentRoutes from './routes/attachments.js';
+import checklistRoutes from './routes/checklist.js';
+import { tagRoutes } from './routes/tags.js';
+import goalRoutes from './routes/goals.js';
 
 // Load environment variables
 dotenv.config();
@@ -29,6 +34,8 @@ app.use(express.urlencoded({ limit: '50mb', extended: true }));
 // Initialize database and seed data
 await initializeDatabase();
 await seedProjects();
+await seedConferences();
+await assignColorsToProjects();
 
 // Health check
 app.get('/api/health', (req, res) => {
@@ -40,6 +47,9 @@ app.use('/api/projects', projectRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/conferences', conferenceRoutes);
 app.use('/api/attachments', attachmentRoutes);
+app.use('/api/checklist', checklistRoutes);
+app.use('/api/tags', tagRoutes);
+app.use('/api/goals', goalRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {

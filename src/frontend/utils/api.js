@@ -48,3 +48,36 @@ export const conferencesApi = {
   update: (id, data) => axios.put(`${API_BASE_URL}/conferences/${id}`, data),
   delete: (id) => axios.delete(`${API_BASE_URL}/conferences/${id}`)
 };
+
+// Checklist Items
+export const checklistApi = {
+  getByTask: (taskId) => axios.get(`${API_BASE_URL}/checklist/task/${taskId}`),
+  create: (data) => axios.post(`${API_BASE_URL}/checklist`, data),
+  update: (id, data) => axios.put(`${API_BASE_URL}/checklist/${id}`, data),
+  delete: (id) => axios.delete(`${API_BASE_URL}/checklist/${id}`)
+};
+
+// Tags
+export const tagsApi = {
+  getAll: () => axios.get(`${API_BASE_URL}/tags`),
+  getByTask: (taskId) => axios.get(`${API_BASE_URL}/tags/task/${taskId}`),
+  create: (data) => axios.post(`${API_BASE_URL}/tags`, data),
+  update: (id, data) => axios.put(`${API_BASE_URL}/tags/${id}`, data),
+  delete: (id) => axios.delete(`${API_BASE_URL}/tags/${id}`),
+  addToTask: (taskId, tagId) => axios.post(`${API_BASE_URL}/tags/task/${taskId}/add/${tagId}`),
+  removeFromTask: (taskId, tagId) => axios.delete(`${API_BASE_URL}/tags/task/${taskId}/remove/${tagId}`),
+  setTaskTags: (taskId, tagIds) => axios.post(`${API_BASE_URL}/tags/task/${taskId}`, { tagIds })
+};
+
+// Goals
+export const goalsApi = {
+  getAll: (params) => axios.get(`${API_BASE_URL}/goals`, { params }),
+  getById: (id) => axios.get(`${API_BASE_URL}/goals/${id}`),
+  create: (data) => axios.post(`${API_BASE_URL}/goals`, data),
+  update: (id, data) => axios.put(`${API_BASE_URL}/goals/${id}`, data),
+  delete: (id) => axios.delete(`${API_BASE_URL}/goals/${id}`),
+  addTask: (goalId, taskId) => axios.post(`${API_BASE_URL}/goals/${goalId}/tasks/${taskId}`),
+  removeTask: (goalId, taskId) => axios.delete(`${API_BASE_URL}/goals/${goalId}/tasks/${taskId}`),
+  addProject: (goalId, projectId) => axios.post(`${API_BASE_URL}/goals/${goalId}/projects/${projectId}`),
+  removeProject: (goalId, projectId) => axios.delete(`${API_BASE_URL}/goals/${goalId}/projects/${projectId}`)
+};

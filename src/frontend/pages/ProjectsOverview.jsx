@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { projectsApi } from '../utils/api.js';
+import { ProjectEditModal } from '../components/ProjectEditModal.jsx';
 
 export const ProjectsOverview = () => {
   const [projects, setProjects] = useState([]);
@@ -12,6 +13,9 @@ export const ProjectsOverview = () => {
   const [newProjectName, setNewProjectName] = useState('');
   const [editingCell, setEditingCell] = useState(null);
   const [editValue, setEditValue] = useState('');
+  const [showArchivedProjects, setShowArchivedProjects] = useState(false);
+  const [editingProject, setEditingProject] = useState(null);
+  const [showEditModal, setShowEditModal] = useState(false);
 
   const projectStatuses = ['ideation', 'in-progress', 'writing', 'under-review', 'published', 'completed', 'on-hold'];
   const projectPriorities = [0, 1, 2, 3, 4];
@@ -132,18 +136,47 @@ export const ProjectsOverview = () => {
     setEditValue('');
   };
 
+  const handleProjectClick = (project) => {
+    setEditingProject(project);
+    setShowEditModal(true);
+  };
+
+  const handleProjectSave = async (updatedProject) => {
+    try {
+      await projectsApi.update(updatedProject.id, updatedProject);
+      loadProjects();
+    } catch (error) {
+      console.error('Failed to update project:', error);
+    }
+  };
+
   let displayProjects = [...projects];
 
-  // Filter by selected statuses
-  if (selectedStatuses.length > 0 && selectedStatuses.length < projectStatuses.length) {
-    displayProjects = displayProjects.filter(p => selectedStatuses.includes(p.status));
+  // Filter out archived projects by default
+  if (!showArchivedProjects) {
+    displayProjects = displayProjects.filter(p => !p.archived);
   }
 
-  // Filter by selected priorities
+  // Filter by selected statuses (only apply to non-archived or when showing archived)
+  if (selectedStatuses.length > 0 && selectedStatuses.length < projectStatuses.length) {
+    displayProjects = displayProjects.filter(p => {
+      // If showing archived and project is archived, include it regardless of status filter
+      if (showArchivedProjects && p.archived) {
+        return true;
+      }
+      return selectedStatuses.includes(p.status);
+    });
+  }
+
+  // Filter by selected priorities (only apply to non-archived or when showing archived)
   if (selectedPriorities.length > 0 && selectedPriorities.length < projectPriorities.length) {
-    displayProjects = displayProjects.filter(p =>
-      p.priority !== null && p.priority !== undefined && selectedPriorities.includes(p.priority)
-    );
+    displayProjects = displayProjects.filter(p => {
+      // If showing archived and project is archived, include it regardless of priority filter
+      if (showArchivedProjects && p.archived) {
+        return true;
+      }
+      return p.priority !== null && p.priority !== undefined && selectedPriorities.includes(p.priority);
+    });
   }
 
   // Sort
@@ -243,6 +276,26 @@ export const ProjectsOverview = () => {
       {/* Filters */}
       <div className="px-8 py-4 bg-dark-surface border-b border-dark-border">
         <div className="flex flex-col gap-4">
+          {/* Show Archived Toggle */}
+          <div className="flex items-center gap-2">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showArchivedProjects}
+                onChange={(e) => setShowArchivedProjects(e.target.checked)}
+                className="w-4 h-4 rounded border-dark-border bg-dark-bg text-blue-600 focus:ring-2 focus:ring-blue-500"
+              />
+              <span className="text-sm font-medium text-dark-text-primary">
+                📦 Show Archived Projects
+              </span>
+            </label>
+            {!showArchivedProjects && projects.filter(p => p.archived).length > 0 && (
+              <span className="text-xs text-dark-text-muted">
+                ({projects.filter(p => p.archived).length} archived project{projects.filter(p => p.archived).length !== 1 ? 's' : ''} hidden)
+              </span>
+            )}
+          </div>
+
           {/* Status Filter */}
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
@@ -414,12 +467,13 @@ export const ProjectsOverview = () => {
                   return (
                     <tr
                       key={project.id}
-                      className="border-b border-dark-border hover:bg-dark-elevated transition-colors"
+                      className="border-b border-dark-border hover:bg-dark-elevated transition-colors cursor-pointer"
+                      onClick={() => handleProjectClick(project)}
                     >
                       {/* Title/Topic */}
                       <td className="px-4 py-3">
                         {editingCell?.projectId === project.id && editingCell?.field === 'name' ? (
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                             <input
                               type="text"
                               value={editValue}
@@ -435,11 +489,17 @@ export const ProjectsOverview = () => {
                           </div>
                         ) : (
                           <div
-                            className="flex items-center gap-2 cursor-pointer hover:bg-dark-elevated rounded px-2 py-1"
-                            onDoubleClick={() => handleCellEdit(project.id, 'name', project.name)}
-                            title="Double-click to edit"
+                            className="flex items-center gap-2 hover:bg-dark-elevated rounded px-2 py-1"
+                            onDoubleClick={(e) => {
+                              e.stopPropagation();
+                              handleCellEdit(project.id, 'name', project.name);
+                            }}
+                            title="Click to view details, double-click to quick edit name"
                           >
                             <span className="font-semibold text-dark-text-primary">{project.name}</span>
+                            {project.archived && (
+                              <span className="text-xs px-2 py-0.5 bg-gray-600/20 text-gray-400 rounded">📦 Archived</span>
+                            )}
                           </div>
                         )}
                       </td>
@@ -616,6 +676,17 @@ export const ProjectsOverview = () => {
           </table>
         </div>
       </div>
+
+      {/* Project Edit Modal */}
+      <ProjectEditModal
+        project={editingProject}
+        isOpen={showEditModal}
+        onClose={() => {
+          setShowEditModal(false);
+          setEditingProject(null);
+        }}
+        onSave={handleProjectSave}
+      />
     </div>
   );
 };

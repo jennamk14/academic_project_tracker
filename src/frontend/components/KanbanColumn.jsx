@@ -1,6 +1,6 @@
 import { TaskCard } from './TaskCard.jsx';
 
-export const KanbanColumn = ({ title, status, tasks, onTaskClick, onTaskDelete, onDrop }) => {
+export const KanbanColumn = ({ title, status, tasks, projects, onTaskClick, onTaskDelete, onDrop }) => {
   const handleDragOver = (e) => {
     e.preventDefault();
     e.currentTarget.classList.add('bg-dark-elevated');
@@ -18,6 +18,12 @@ export const KanbanColumn = ({ title, status, tasks, onTaskClick, onTaskDelete, 
   };
 
   const columnTasks = tasks.filter(t => t.status === status);
+
+  // Create a lookup map for projects
+  const projectsMap = projects.reduce((acc, project) => {
+    acc[project.id] = project;
+    return acc;
+  }, {});
 
   return (
     <div
@@ -49,6 +55,7 @@ export const KanbanColumn = ({ title, status, tasks, onTaskClick, onTaskDelete, 
             >
               <TaskCard
                 task={task}
+                project={projectsMap[task.project_id]}
                 onClick={() => onTaskClick?.(task)}
                 onDelete={() => onTaskDelete?.(task.id)}
               />

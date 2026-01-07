@@ -9,6 +9,15 @@ export const TableView = ({ tasks, onTaskClick, onTaskDelete, onStatusChange, fi
   const statuses = ['todo', 'waiting', 'pending', 'done'];
   const priorities = ['low', 'medium', 'high', 'critical'];
 
+  // Collect unique tags from tasks for filtering
+  const allTags = Array.from(
+    new Map(
+      tasks
+        .flatMap(t => t.tags || [])
+        .map(tag => [tag.id, tag])
+    ).values()
+  );
+
   let displayTasks = [...tasks];
 
   // Apply filters
@@ -17,6 +26,13 @@ export const TableView = ({ tasks, onTaskClick, onTaskDelete, onStatusChange, fi
   }
   if (filters.priority && filters.priority !== 'all') {
     displayTasks = displayTasks.filter(t => t.priority === filters.priority);
+  }
+
+  if (filters.tags && filters.tags.length > 0) {
+    displayTasks = displayTasks.filter(t => {
+      const taskTagIds = (t.tags || []).map(tag => tag.id);
+      return filters.tags.every(tagId => taskTagIds.includes(tagId));
+    });
   }
 
   // Sort
@@ -45,6 +61,11 @@ export const TableView = ({ tasks, onTaskClick, onTaskDelete, onStatusChange, fi
 
   return (
     <div className="space-y-4">
+      <div>
+        <h3 className="text-xl font-semibold text-dark-text-primary">Tasks</h3>
+        <p className="text-sm text-dark-text-muted">Research project tasks with projects and tags</p>
+      </div>
+
       <div className="flex gap-4 flex-wrap">
         <select
           value={filters.status || 'all'}
@@ -67,6 +88,33 @@ export const TableView = ({ tasks, onTaskClick, onTaskDelete, onStatusChange, fi
             <option key={p} value={p}>{p.charAt(0).toUpperCase() + p.slice(1)}</option>
           ))}
         </select>
+
+        {allTags.length > 0 && (
+          <div className="flex flex-wrap gap-2 items-center">
+            <span className="text-xs text-dark-text-muted">Tags:</span>
+            {allTags.map(tag => {
+              const active = filters.tags?.includes(tag.id);
+              return (
+                <button
+                  key={tag.id}
+                  onClick={() => {
+                    const current = new Set(filters.tags || []);
+                    if (active) current.delete(tag.id); else current.add(tag.id);
+                    const next = Array.from(current);
+                    onFilterChange({ ...filters, tags: next.length ? next : undefined });
+                  }}
+                  className={`px-2 py-1 rounded text-xs font-semibold border transition-colors ${active ? 'bg-dark-elevated' : 'bg-dark-bg opacity-80 hover:opacity-100'}`}
+                  style={{
+                    color: tag.color || '#628EF1',
+                    borderColor: tag.color || '#628EF1'
+                  }}
+                >
+                  {tag.name}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <div className="overflow-x-auto">
@@ -76,6 +124,7 @@ export const TableView = ({ tasks, onTaskClick, onTaskDelete, onStatusChange, fi
               <th className="px-4 py-3 text-left cursor-pointer hover:bg-dark-border text-dark-text-primary font-semibold" onClick={() => handleSort('title')}>
                 Title {sortColumn === 'title' && (sortOrder === 'asc' ? '↑' : '↓')}
               </th>
+              <th className="px-4 py-3 text-left text-dark-text-primary font-semibold">Project</th>
               <th className="px-4 py-3 text-left cursor-pointer hover:bg-dark-border text-dark-text-primary font-semibold" onClick={() => handleSort('status')}>
                 Status {sortColumn === 'status' && (sortOrder === 'asc' ? '↑' : '↓')}
               </th>
@@ -85,13 +134,14 @@ export const TableView = ({ tasks, onTaskClick, onTaskDelete, onStatusChange, fi
               <th className="px-4 py-3 text-left cursor-pointer hover:bg-dark-border text-dark-text-primary font-semibold" onClick={() => handleSort('due_date')}>
                 Due Date {sortColumn === 'due_date' && (sortOrder === 'asc' ? '↑' : '↓')}
               </th>
+              <th className="px-4 py-3 text-left text-dark-text-primary font-semibold">Tags</th>
               <th className="px-4 py-3 text-left text-dark-text-primary font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody>
             {displayTasks.length === 0 ? (
               <tr>
-                <td colSpan="5" className="px-4 py-8 text-center text-dark-text-muted">
+                <td colSpan="7" className="px-4 py-8 text-center text-dark-text-muted">
                   No tasks match the selected filters
                 </td>
               </tr>
@@ -105,6 +155,9 @@ export const TableView = ({ tasks, onTaskClick, onTaskDelete, onStatusChange, fi
                     onClick={() => onTaskClick?.(task)}
                   >
                     <td className="px-4 py-3 font-semibold text-dark-text-primary">{task.title}</td>
+                    <td className="px-4 py-3 text-sm text-dark-text-secondary">
+                      {task.project?.name || '—'}
+                    </td>
                     <td className="px-4 py-3">
                       <span
                         className="text-xs font-semibold px-2 py-1 rounded text-white"
@@ -116,6 +169,25 @@ export const TableView = ({ tasks, onTaskClick, onTaskDelete, onStatusChange, fi
                     <td className="px-4 py-3 text-sm text-dark-text-secondary capitalize">{task.priority}</td>
                     <td className="px-4 py-3 text-sm text-dark-text-secondary">
                       {dueDate ? dueDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '-'}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-dark-text-secondary">
+                      {task.tags && task.tags.length > 0 ? (
+                        <div className="flex flex-wrap gap-1">
+                          {task.tags.map(tag => (
+                            <span
+                              key={tag.id}
+                              className="px-2 py-1 rounded text-xs font-semibold"
+                              style={{
+                                backgroundColor: `${tag.color || '#628EF1'}33`,
+                                color: tag.color || '#628EF1',
+                                border: `1px solid ${tag.color || '#628EF1'}`
+                              }}
+                            >
+                              {tag.name}
+                            </span>
+                          ))}
+                        </div>
+                      ) : '—'}
                     </td>
                     <td className="px-4 py-3 text-sm">
                       <button

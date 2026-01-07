@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 import { getDatabase } from './database.js';
+import { normalizeDate } from '../utils/date.js';
 
 export class Project {
   static async create(name, description = '', color = '#3b82f6', status = 'ideation') {
@@ -7,12 +8,12 @@ export class Project {
     const id = uuidv4();
     const now = new Date().toISOString();
 
-    const stmt = await db.prepare(`
-      INSERT INTO projects (id, name, description, color, status, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
-    `);
+    await db.run(
+      `INSERT INTO projects (id, name, description, color, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [id, name, description, color, status, now, now]
+    );
 
-    await stmt.run(id, name, description, color, status, now, now);
     return this.getById(id);
   }
 
@@ -36,15 +37,16 @@ export class Project {
   static async update(projectId, updates) {
     const db = getDatabase();
     const now = new Date().toISOString();
-    const allowedFields = ['name', 'description', 'color', 'status', 'due_date', 'project_type', 'venue', 'priority', 'next_steps', 'paper_link', 'collaborators'];
+    const allowedFields = ['name', 'description', 'color', 'status', 'due_date', 'project_type', 'venue', 'priority', 'next_steps', 'paper_link', 'collaborators', 'archived'];
 
     const fields = [];
     const values = [];
 
     for (const [key, value] of Object.entries(updates)) {
       if (allowedFields.includes(key)) {
+        const normalizedValue = key === 'due_date' ? normalizeDate(value) : value;
         fields.push(`${key} = ?`);
-        values.push(value);
+        values.push(normalizedValue);
       }
     }
 

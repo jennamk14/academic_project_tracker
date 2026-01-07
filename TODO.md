@@ -10,6 +10,253 @@ Requirements for project management website
 8. project tracker with interactive deadlines, dropdown filters for each column, see xlsx file, want interactive version of this
 
 
+Kanban view:
+- want to see all the tasks associated with all projects in the kanban view by default when I open the app
+- want to be able to select multiple projects to filter the tasks shown in the kanban view
+- want each project to be assigned a color and have the task border be that color
+
+
+Goals view:
+- want the weekly goals to be tasks, the monthly to be projects and tasks, and the yearly to be projects with associated tasks and projects, plus free text to add high-level goals not associated with specific projects
+
+- want selection of default colors available. Colors to use:
+#F205B3
+#730255
+#0460D9
+#05AFF2
+#05C7F2 
+#730255
+#F1BBF2
+#0460D9
+#05AFF2
+#05C7F2
+#628EF1
+#336ACD
+#B0CFFF
+#E486EB
+#FF41BF
+
+Future
+- add calendar view with deadlines from tasks and conferences, linked to outlook calendar
+- add functionality to forward emails and slack messages to create tasks, have tag with project and type
+- add background image with dark overlay
+- fix conference deadline tracker to show upcoming deadlines only and run periodically to update deadlines
+
+
+
+_________________________________________________________________
+
+# Research Projects Kanban Board – Conversion README
+
+This README describes how to convert a **generic Kanban task board** into a **research-focused project board** optimized for academic workflows (papers, datasets, fieldwork, defenses, reviews).
+
+Use this as a **copy-paste guide** for designers, engineers, or future maintainers.
+
+---
+
+## Goal
+
+Transform a task-oriented Kanban board into a **research lifecycle board** that supports:
+
+- Long-horizon academic work
+- Papers, datasets, defenses, reviews, and testbeds
+- Progress tracking via checklists (not priority)
+- Clear visibility into deadlines and blockers
+- Glanceable project state awareness
+
+> This is **not** a sprint board.  
+> It is a **research lifecycle board**.
+
+---
+
+## Board-Level Changes
+
+### Board Name
+- Rename board to: **Research Projects**
+- Remove “Unassigned” or backlog framing
+- Treat all cards as intentional research artifacts
+
+### Remove Priority Model
+- Remove global priority labels (e.g., ⚡ Medium, P3)
+- Do not rank work by urgency alone
+- Replace with research context and progress indicators
+
+---
+
+## Column Structure
+
+### Required Columns
+
+| Column Name | Purpose |
+|------------|--------|
+| **Waiting** | Blocked by collaborators, reviews, or external processes |
+| **To Do** | Actively actionable research work |
+| **Pending** | Temporarily paused, expected to resume |
+| **Blocked ❌** | Explicitly stalled work with known blockers |
+| **Deadlines** | Fixed external commitments (submissions, defense, funding) |
+
+### Column Rules
+
+- **Deadlines ≠ Done**  
+  This column is calendar-driven, not completion-driven.
+- **Blocked ❌** must include a blocking reason in the card notes.
+- Items should flow left → right as dependencies resolve.
+
+---
+
+## Card Design Rules
+
+### Card Title
+- Use **research artifacts**, not actions
+- Prefer noun phrases over verbs
+
+**Examples**
+- ❌ “test”  
+  ✅ “EcoEdge Testbed Validation”
+- ❌ “Updates for Tanya”  
+  ✅ “Advisor Progress Update (Tanya)”
+- ❌ “RA-L/IROS”  
+  ✅ “RA-L / IROS Submission”
+
+---
+
+### Category Bars (Top of Card)
+
+Replace priority labels with **colored category bars**.
+
+- 1–4 thin color bars per card
+- Bars appear **above the title**
+- No text inside bars (color only)
+- Multiple bars allowed
+
+**Example categories**
+- Dataset
+- Paper
+- Fieldwork
+- Systems
+- Multimodal
+- Review / Service
+
+---
+
+### Progress Tracking
+
+For long-running work:
+- Add a checklist
+- Display progress as `X / Y` on the card
+
+Progress replaces urgency as the primary signal.
+
+---
+
+### Metadata Row
+
+Each card may display (only if relevant):
+
+- 📅 Due date
+- 🗒 Notes / description indicator
+- 🔗 Attachments
+- ☑ Checklist progress
+
+Avoid decorative or redundant icons.
+
+---
+
+## Column Semantics
+
+### To Do
+- Clear next actions
+- Must have:
+  - A checklist, **or**
+  - A near-term due date
+
+### Waiting
+- Blocked by:
+  - Reviews
+  - Co-authors
+  - External infrastructure
+- No new subtasks added while waiting
+
+### Pending
+- Temporarily paused
+- Used for:
+  - Interviews
+  - Testbeds
+  - Prep work
+- Should include a future reactivation date
+
+### Blocked ❌
+- Explicitly stalled
+- Must document blocking reason
+- Visually distinct from other columns
+
+### Deadlines
+- Date-anchored commitments only
+- Minimal metadata
+- No progress bars unless strictly necessary
+
+---
+
+## Visual & UX Guidelines
+
+- Neutral card backgrounds
+- Color used only for:
+  - Category bars
+  - Active/selected card outline
+  - Blocked emphasis
+- Allow titles to wrap to two lines
+- Maintain generous spacing between cards
+- Avoid dense, sprint-style layouts
+
+---
+
+## Interaction Model (If Supported)
+
+- Drag-and-drop cards between columns
+- Click card → open detail view (not inline edit)
+- Column menus support:
+  - Sorting by due date
+  - Filtering by category bars
+
+---
+
+## Mental Model Shift
+
+> This board tracks **research lifecycles**, not task velocity.
+
+Success is measured by:
+- Visible progress
+- Deadline clarity
+- Dependency awareness
+
+—not by number of tasks completed.
+
+---
+
+## Acceptance Checklist
+
+The conversion is complete when:
+
+- No priority labels remain (⚡ Medium, P3, etc.)
+- All cards represent research artifacts
+- Category bars are visible on most cards
+- Progress is visible without opening cards
+- A **Blocked ❌** column exists and is used intentionally
+- **Deadlines** contains only date-driven commitments
+
+---
+
+## Maintenance Notes
+
+- Review Waiting and Blocked weekly
+- Use Deadlines as a calendar mirror
+- Archive completed research artifacts periodically
+- Add new category bars sparingly to avoid color overload
+
+---
+
+End of README
+
 
 want to add a page that looks like a whiteboard with sticky notes that I can drag around and write on to organize my thoughts visually and track future research ideas
 
