@@ -11,6 +11,8 @@ import { Deadlines } from './Deadlines.jsx';
 export const Dashboard = () => {
   const [projects, setProjects] = useState([]);
   const [selectedProjectId, setSelectedProjectId] = useState(null);
+  const [highlightedProjectId, setHighlightedProjectId] = useState(null);
+  const [highlightedTaskId, setHighlightedTaskId] = useState(null);
   const [newProjectName, setNewProjectName] = useState('');
   const [currentView, setCurrentView] = useState('projects-overview');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -108,7 +110,7 @@ export const Dashboard = () => {
                     : 'bg-dark-elevated text-dark-text-secondary hover:bg-dark-border'
                 }`}
               >
-                📋 Board
+                🎯 Board
               </button>
             </div>
             <div className="grid grid-cols-2 gap-2 mt-2">
@@ -238,18 +240,26 @@ export const Dashboard = () => {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {currentView === 'projects-overview' ? (
-          <ProjectsOverview />
+          <ProjectsOverview highlightedProjectId={highlightedProjectId} />
         ) : currentView === 'goals' ? (
           <Goals />
         ) : currentView === 'deadlines' ? (
           <Deadlines
             onNavigateToProject={(projectId) => {
-              setSelectedProjectId(projectId);
-              setCurrentView('task-board');
+              setHighlightedProjectId(projectId);
+              setCurrentView('projects-overview');
+              // Clear highlight after a delay
+              setTimeout(() => setHighlightedProjectId(null), 3000);
+            }}
+            onNavigateToTask={(taskId) => {
+              setHighlightedTaskId(taskId);
+              setCurrentView('all-tasks');
+              // Clear highlight after a delay
+              setTimeout(() => setHighlightedTaskId(null), 3000);
             }}
           />
         ) : currentView === 'all-tasks' ? (
-          <AllTasksView />
+          <AllTasksView highlightedTaskId={highlightedTaskId} />
         ) : currentView === 'whiteboard' ? (
           <Whiteboard />
         ) : currentView === 'task-board' && selectedProjectId ? (

@@ -1,10 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { TaskCard } from './TaskCard.jsx';
 import { statusColors } from '../utils/colors.js';
 
-export const TableView = ({ tasks, onTaskClick, onTaskDelete, onStatusChange, filters, onFilterChange }) => {
+export const TableView = ({ tasks, onTaskClick, onTaskDelete, onStatusChange, filters, onFilterChange, highlightedTaskId }) => {
   const [sortColumn, setSortColumn] = useState('due_date');
   const [sortOrder, setSortOrder] = useState('asc');
+  const highlightedRowRef = useRef(null);
+
+  // Scroll to highlighted row when highlightedTaskId changes
+  useEffect(() => {
+    if (highlightedTaskId && highlightedRowRef.current) {
+      highlightedRowRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+      });
+    }
+  }, [highlightedTaskId, tasks]);
 
   const statuses = ['todo', 'waiting', 'pending', 'done'];
   const priorities = ['low', 'medium', 'high', 'critical'];
@@ -148,10 +159,15 @@ export const TableView = ({ tasks, onTaskClick, onTaskDelete, onStatusChange, fi
             ) : (
               displayTasks.map(task => {
                 const dueDate = task.due_date ? new Date(task.due_date) : null;
+                const isHighlighted = task.id === highlightedTaskId;
+
                 return (
                   <tr
                     key={task.id}
-                    className="border-b border-dark-border hover:bg-dark-elevated cursor-pointer transition-colors"
+                    ref={isHighlighted ? highlightedRowRef : null}
+                    className={`border-b border-dark-border hover:bg-dark-elevated cursor-pointer transition-all ${
+                      isHighlighted ? 'bg-blue-600/20 ring-2 ring-blue-500/50' : ''
+                    }`}
                     onClick={() => onTaskClick?.(task)}
                   >
                     <td className="px-4 py-3 font-semibold text-dark-text-primary">{task.title}</td>

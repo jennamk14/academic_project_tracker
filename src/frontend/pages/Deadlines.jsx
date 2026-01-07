@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { projectsApi, conferencesApi, tasksApi } from '../utils/api.js';
 
-export const Deadlines = ({ onNavigateToProject }) => {
+export const Deadlines = ({ onNavigateToProject, onNavigateToTask }) => {
   const [projects, setProjects] = useState([]);
   const [conferences, setConferences] = useState([]);
   const [tasksMap, setTasksMap] = useState({});
@@ -332,8 +332,11 @@ export const Deadlines = ({ onNavigateToProject }) => {
                             <span className="font-semibold">Next Steps:</span>{' '}
                             <span
                               className="hover:text-blue-400 transition-colors cursor-pointer underline decoration-dotted"
-                              onClick={() => onNavigateToProject?.(project.id)}
-                              title="Click to view this task in project board"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onNavigateToTask?.(project.next_steps);
+                              }}
+                              title="Click to view this task in table"
                             >
                               {tasksMap[project.next_steps].title}
                             </span>

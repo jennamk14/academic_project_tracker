@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { projectsApi, tasksApi } from '../utils/api.js';
 import { ProjectEditModal } from '../components/ProjectEditModal.jsx';
 
-export const ProjectsOverview = () => {
+export const ProjectsOverview = ({ highlightedProjectId }) => {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(false);
   const [sortColumn, setSortColumn] = useState('priority');
@@ -17,6 +17,7 @@ export const ProjectsOverview = () => {
   const [editingProject, setEditingProject] = useState(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [tasksMap, setTasksMap] = useState({});
+  const highlightedRowRef = useRef(null);
 
   const projectStatuses = ['ideation', 'in-progress', 'writing', 'under-review', 'published', 'completed', 'on-hold'];
   const projectPriorities = [0, 1, 2, 3, 4];
@@ -24,6 +25,16 @@ export const ProjectsOverview = () => {
   useEffect(() => {
     loadProjects();
   }, []);
+
+  // Scroll to highlighted row when highlightedProjectId changes
+  useEffect(() => {
+    if (highlightedProjectId && highlightedRowRef.current) {
+      highlightedRowRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+      });
+    }
+  }, [highlightedProjectId, projects]);
 
   const loadProjects = async () => {
     setLoading(true);
@@ -479,10 +490,15 @@ export const ProjectsOverview = () => {
                     return colors[priority] || 'bg-gray-600/20 text-gray-400';
                   };
 
+                  const isHighlighted = project.id === highlightedProjectId;
+
                   return (
                     <tr
                       key={project.id}
-                      className="border-b border-dark-border hover:bg-dark-elevated transition-colors cursor-pointer"
+                      ref={isHighlighted ? highlightedRowRef : null}
+                      className={`border-b border-dark-border hover:bg-dark-elevated transition-all cursor-pointer ${
+                        isHighlighted ? 'bg-blue-600/20 ring-2 ring-blue-500/50' : ''
+                      }`}
                       onClick={() => handleProjectClick(project)}
                     >
                       {/* Title/Topic */}

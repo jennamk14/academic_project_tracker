@@ -3,7 +3,7 @@ import { projectsApi, tasksApi } from '../utils/api.js';
 import { TableView } from '../components/TableView.jsx';
 import { TaskModal } from '../components/TaskModal.jsx';
 
-export const AllTasksView = () => {
+export const AllTasksView = ({ highlightedTaskId }) => {
   const [allTasks, setAllTasks] = useState([]);
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -113,6 +113,7 @@ export const AllTasksView = () => {
           onTaskDelete={handleArchiveTask}
           filters={filters}
           onFilterChange={setFilters}
+          highlightedTaskId={highlightedTaskId}
         />
       </div>
 
