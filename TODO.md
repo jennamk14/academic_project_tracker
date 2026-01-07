@@ -9,6 +9,10 @@ Requirements for project management website
 7. link to google drive and overleaf 
 8. project tracker with interactive deadlines, dropdown filters for each column, see xlsx file, want interactive version of this
 
+in project view, the next-step should show the task name, not the string id
+
+ive noticed the due dates and checklists arent saved when the task is initially created; only after editing the task again
+
 Updates to cards in trello board:
 Make the cards in the trello board more compact so I can see more tasks at once without scrolling
 also show the preview of the link, not just the url - for example if I link to a google doc, show the title of the doc

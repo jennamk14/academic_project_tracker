@@ -166,7 +166,14 @@ export const TableView = ({ tasks, onTaskClick, onTaskDelete, onStatusChange, fi
                         {task.status.charAt(0).toUpperCase() + task.status.slice(1)}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-sm text-dark-text-secondary capitalize">{task.priority}</td>
+                    <td className="px-4 py-3 text-sm">
+                      <span className="inline-flex items-center gap-1">
+                        <span>
+                          {task.priority === 'critical' ? '⭐' : task.priority === 'high' ? '🔥' : task.priority === 'medium' ? '⚡' : '💡'}
+                        </span>
+                        <span className="text-dark-text-secondary capitalize">{task.priority}</span>
+                      </span>
+                    </td>
                     <td className="px-4 py-3 text-sm text-dark-text-secondary">
                       {dueDate ? dueDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '-'}
                     </td>

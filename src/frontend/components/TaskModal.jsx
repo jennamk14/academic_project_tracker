@@ -12,7 +12,15 @@ export const TaskModal = ({ task, isOpen, onClose, onSave, currentProjectId }) =
   useEffect(() => {
     if (isOpen) {
       loadProjects();
-      setFormData(task || { projectId: currentProjectId });
+      // When editing a task, preserve its project_id; when creating, use currentProjectId
+      if (task) {
+        setFormData({
+          ...task,
+          projectId: task.project_id || task.projectId || currentProjectId
+        });
+      } else {
+        setFormData({ projectId: currentProjectId });
+      }
       if (task?.id) {
         loadChecklist();
       } else {
@@ -105,9 +113,39 @@ export const TaskModal = ({ task, isOpen, onClose, onSave, currentProjectId }) =
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onSave?.(formData);
+
+    // Convert form data to match backend field names
+    const taskData = {
+      ...formData,
+      // Convert due_date to dueDate for backend
+      dueDate: formData.due_date,
+      categoryId: formData.category_id
+    };
+    // Remove snake_case versions
+    delete taskData.due_date;
+    delete taskData.category_id;
+
+    // Save the task first
+    const savedTask = await onSave?.(taskData);
+
+    // If this is a new task and we have checklist items, save them
+    if (!task?.id && checklistItems.length > 0 && savedTask?.id) {
+      try {
+        for (const item of checklistItems) {
+          await checklistApi.create({
+            taskId: savedTask.id,
+            content: item.content,
+            position: item.position,
+            completed: item.completed
+          });
+        }
+      } catch (error) {
+        console.error('Failed to save checklist items:', error);
+      }
+    }
+
     onClose();
   };
 
@@ -210,9 +248,15 @@ export const TaskModal = ({ task, isOpen, onClose, onSave, currentProjectId }) =
           </div>
 
           {/* Tags Section */}
-          {task?.id && (
+          {task?.id ? (
             <div>
               <TagEditor taskId={task.id} />
+            </div>
+          ) : (
+            <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+              <p className="text-sm text-blue-800">
+                💡 Save this task first, then you can add tags (the form will reopen automatically)
+              </p>
             </div>
           )}
 

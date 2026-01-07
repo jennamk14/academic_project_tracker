@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { projectsApi } from '../utils/api.js';
+import { projectsApi, tasksApi } from '../utils/api.js';
 import { ProjectEditModal } from '../components/ProjectEditModal.jsx';
 
 export const ProjectsOverview = () => {
@@ -16,6 +16,7 @@ export const ProjectsOverview = () => {
   const [showArchivedProjects, setShowArchivedProjects] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
   const [showEditModal, setShowEditModal] = useState(false);
+  const [tasksMap, setTasksMap] = useState({});
 
   const projectStatuses = ['ideation', 'in-progress', 'writing', 'under-review', 'published', 'completed', 'on-hold'];
   const projectPriorities = [0, 1, 2, 3, 4];
@@ -29,6 +30,20 @@ export const ProjectsOverview = () => {
     try {
       const response = await projectsApi.getAll();
       setProjects(response.data);
+
+      // Load tasks for all projects to create a task lookup map
+      const allTasks = {};
+      for (const project of response.data) {
+        try {
+          const tasksResponse = await tasksApi.getByProject(project.id);
+          tasksResponse.data.forEach(task => {
+            allTasks[task.id] = task;
+          });
+        } catch (error) {
+          console.error(`Failed to load tasks for project ${project.id}:`, error);
+        }
+      }
+      setTasksMap(allTasks);
     } catch (error) {
       console.error('Failed to load projects:', error);
     } finally {
@@ -586,9 +601,9 @@ export const ProjectsOverview = () => {
                           <div
                             className="truncate cursor-pointer hover:bg-dark-elevated rounded px-2 py-1"
                             onDoubleClick={() => handleCellEdit(project.id, 'next_steps', project.next_steps)}
-                            title={project.next_steps ? `${project.next_steps} (double-click to edit)` : 'Double-click to edit'}
+                            title={project.next_steps ? (tasksMap[project.next_steps]?.title || project.next_steps) + ' (double-click to edit)' : 'Double-click to edit'}
                           >
-                            {project.next_steps || '-'}
+                            {project.next_steps ? (tasksMap[project.next_steps]?.title || project.next_steps) : '-'}
                           </div>
                         )}
                       </td>

@@ -58,14 +58,28 @@ export const ProjectBoard = () => {
 
   const handleSaveTask = async (taskData) => {
     try {
+      let savedTask;
+      const isNewTask = !selectedTask?.id;
+
       if (selectedTask?.id) {
-        await tasksApi.update(selectedTask.id, taskData);
+        savedTask = await tasksApi.update(selectedTask.id, taskData);
       } else {
-        await tasksApi.create(taskData);
+        savedTask = await tasksApi.create(taskData);
       }
       await loadAllTasks();
+
+      // If this was a new task, reopen the modal with the created task so tags can be added
+      if (isNewTask && savedTask?.data) {
+        setTimeout(() => {
+          setSelectedTask(savedTask.data);
+          setIsModalOpen(true);
+        }, 100);
+      }
+
+      return savedTask?.data || savedTask;
     } catch (error) {
       console.error('Failed to save task:', error);
+      return null;
     }
   };
 

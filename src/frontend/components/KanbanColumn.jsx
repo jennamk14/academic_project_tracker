@@ -17,7 +17,32 @@ export const KanbanColumn = ({ title, status, tasks, projects, onTaskClick, onTa
     onDrop?.(taskId, status);
   };
 
-  const columnTasks = tasks.filter(t => t.status === status);
+  // Priority order for sorting (higher priority = lower number)
+  const priorityOrder = {
+    'critical': 1,
+    'high': 2,
+    'medium': 3,
+    'low': 4
+  };
+
+  const columnTasks = tasks
+    .filter(t => t.status === status)
+    .sort((a, b) => {
+      // Sort by priority first
+      const priorityA = priorityOrder[a.priority] || 5;
+      const priorityB = priorityOrder[b.priority] || 5;
+      if (priorityA !== priorityB) {
+        return priorityA - priorityB;
+      }
+      // Then by due date (earlier dates first)
+      if (a.due_date && b.due_date) {
+        return new Date(a.due_date) - new Date(b.due_date);
+      }
+      if (a.due_date) return -1;
+      if (b.due_date) return 1;
+      // Finally by creation date (newest first)
+      return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+    });
 
   // Create a lookup map for projects
   const projectsMap = projects.reduce((acc, project) => {

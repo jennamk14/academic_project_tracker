@@ -1,0 +1,37 @@
+# Node modules
+node_modules/
+src/frontend/node_modules/
+
+# Environment variables
+.env
+.env.local
+
+# Database (uncomment to exclude personal data)
+# src/backend/data/tracker.db
+*.db-journal
+
+# Backups (keep backups private)
+tracker-backup-*.db
+
+# Build files
+src/frontend/dist/
+src/frontend/build/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Temporary files
+tmp/
+temp/
