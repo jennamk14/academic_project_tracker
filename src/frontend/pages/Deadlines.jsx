@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-import { projectsApi, conferencesApi } from '../utils/api.js';
+import { projectsApi, conferencesApi, tasksApi } from '../utils/api.js';
 
-export const Deadlines = () => {
+export const Deadlines = ({ onNavigateToProject }) => {
   const [projects, setProjects] = useState([]);
   const [conferences, setConferences] = useState([]);
+  const [tasksMap, setTasksMap] = useState({});
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState('all'); // all, upcoming, overdue, thisWeek, thisMonth
   const [viewMode, setViewMode] = useState('projects'); // projects, conferences, both
@@ -18,6 +19,16 @@ export const Deadlines = () => {
       if (viewMode === 'projects' || viewMode === 'both') {
         const projectsResponse = await projectsApi.getAll();
         setProjects(projectsResponse.data);
+
+        // Load all tasks for task name lookup
+        const allTasks = {};
+        for (const project of projectsResponse.data) {
+          const tasksResponse = await tasksApi.getByProject(project.id);
+          tasksResponse.data.forEach(task => {
+            allTasks[task.id] = task;
+          });
+        }
+        setTasksMap(allTasks);
       }
       if (viewMode === 'conferences' || viewMode === 'both') {
         const conferencesResponse = await conferencesApi.getAll();
@@ -290,7 +301,11 @@ export const Deadlines = () => {
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1 min-w-0">
-                        <h3 className="text-lg font-bold text-dark-text-primary mb-2">
+                        <h3
+                          className="text-lg font-bold text-dark-text-primary mb-2 hover:text-blue-400 transition-colors cursor-pointer"
+                          onClick={() => onNavigateToProject?.(project.id)}
+                          title="Click to view project board"
+                        >
                           {project.name}
                         </h3>
 
@@ -312,9 +327,16 @@ export const Deadlines = () => {
                           )}
                         </div>
 
-                        {project.next_steps && (
+                        {project.next_steps && tasksMap[project.next_steps] && (
                           <p className="text-sm text-dark-text-secondary mb-2">
-                            <span className="font-semibold">Next Steps:</span> {project.next_steps}
+                            <span className="font-semibold">Next Steps:</span>{' '}
+                            <span
+                              className="hover:text-blue-400 transition-colors cursor-pointer underline decoration-dotted"
+                              onClick={() => onNavigateToProject?.(project.id)}
+                              title="Click to view this task in project board"
+                            >
+                              {tasksMap[project.next_steps].title}
+                            </span>
                           </p>
                         )}
 

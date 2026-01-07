@@ -108,7 +108,7 @@ export const Dashboard = () => {
                     : 'bg-dark-elevated text-dark-text-secondary hover:bg-dark-border'
                 }`}
               >
-                🎯 Board
+                📋 Board
               </button>
             </div>
             <div className="grid grid-cols-2 gap-2 mt-2">
@@ -120,7 +120,7 @@ export const Dashboard = () => {
                     : 'bg-dark-elevated text-dark-text-secondary hover:bg-dark-border'
                 }`}
               >
-                🎯 Goals
+                🏆 Goals
               </button>
               <button
                 onClick={() => setCurrentView('deadlines')}
@@ -242,7 +242,12 @@ export const Dashboard = () => {
         ) : currentView === 'goals' ? (
           <Goals />
         ) : currentView === 'deadlines' ? (
-          <Deadlines />
+          <Deadlines
+            onNavigateToProject={(projectId) => {
+              setSelectedProjectId(projectId);
+              setCurrentView('task-board');
+            }}
+          />
         ) : currentView === 'all-tasks' ? (
           <AllTasksView />
         ) : currentView === 'whiteboard' ? (
