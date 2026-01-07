@@ -16,6 +16,7 @@ import attachmentRoutes from './routes/attachments.js';
 import checklistRoutes from './routes/checklist.js';
 import { tagRoutes } from './routes/tags.js';
 import goalRoutes from './routes/goals.js';
+import { integrationRoutes } from './routes/integrations.js';
 
 // Load environment variables
 dotenv.config();
@@ -50,6 +51,7 @@ app.use('/api/attachments', attachmentRoutes);
 app.use('/api/checklist', checklistRoutes);
 app.use('/api/tags', tagRoutes);
 app.use('/api/goals', goalRoutes);
+app.use('/api/integrations', integrationRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {

@@ -9,6 +9,14 @@ Requirements for project management website
 7. link to google drive and overleaf 
 8. project tracker with interactive deadlines, dropdown filters for each column, see xlsx file, want interactive version of this
 
+Updates to cards in trello board:
+Make the cards in the trello board more compact so I can see more tasks at once without scrolling
+also show the preview of the link, not just the url - for example if I link to a google doc, show the title of the doc
+Save project association when editing a task
+Want to be able to make new tags and edit existing tags, once a new tag is created, it should be available in a dropdown when creating/editing tasks
+Want to be able to assign multiple tags to a task
+Have tasks be listed in order of priority within each column
+
 
 Kanban view:
 - want to see all the tasks associated with all projects in the kanban view by default when I open the app

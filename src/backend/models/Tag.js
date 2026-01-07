@@ -51,4 +51,18 @@ export class Tag {
     const query = 'DELETE FROM tags WHERE id = ?';
     await db.run(query, [id]);
   }
+
+  static async findByName(name) {
+    const db = getDatabase();
+    const query = 'SELECT * FROM tags WHERE LOWER(name) = LOWER(?)';
+    return await db.get(query, [name]);
+  }
+
+  static async findOrCreate(name, color = '#628EF1') {
+    const existing = await this.findByName(name);
+    if (existing) {
+      return existing;
+    }
+    return await this.create({ name, color });
+  }
 }

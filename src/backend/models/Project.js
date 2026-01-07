@@ -98,4 +98,13 @@ export class Project {
     await db.run('DELETE FROM projects WHERE id = ?', [projectId]);
     return true;
   }
+
+  static async findByName(name) {
+    const db = getDatabase();
+    const project = await db.get(
+      'SELECT * FROM projects WHERE LOWER(name) = LOWER(?) AND archived = 0',
+      [name]
+    );
+    return project || null;
+  }
 }
