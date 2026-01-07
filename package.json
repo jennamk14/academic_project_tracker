@@ -10,8 +10,7 @@
     "dev:backend": "nodemon src/backend/server.js",
     "dev:frontend": "cd src/frontend && npm run dev",
     "build": "cd src/frontend && npm run build",
-    "setup:student": "node src/backend/scripts/init-student-template.js",
-    "backup": "cp src/backend/data/tracker.db tracker-backup-$(date +%Y%m%d).db",
+    "backup": "cp database/project_tracker.db project_tracker-backup-$(date +%Y%m%d).db",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [

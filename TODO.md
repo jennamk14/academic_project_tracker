@@ -9,6 +9,19 @@ Requirements for project management website
 7. link to google drive and overleaf 
 8. project tracker with interactive deadlines, dropdown filters for each column, see xlsx file, want interactive version of this
 
+
+Create public-facing version of the project management web application so that other researchers can use it for their own project tracking and management needs.
+
+
+Next steps / fixes needed:
+- on the deadlines tracker page, next steps should show the task name, not the string id
+- want to be able to click on the project or task name and go to that project or task
+- want different icons for Board and Goals buttons
+
+next week: add email and slack integration to forward messages to create tasks
+
+
+
 in project view, the next-step should show the task name, not the string id
 
 ive noticed the due dates and checklists arent saved when the task is initially created; only after editing the task again
@@ -377,3 +390,40 @@ Next steps:
 - add deadlines tracker view
 
 - my goals werent saved - want the weekly goals to be tasks, the monthly to be projects and tasks, and the yearly to be projects with associated tasks and projects, plus free text to add high-level goals not associated with specific projects
+
+
+
+
+What's Been Created
+Documentation Files
+README.md - Comprehensive public-facing README with features, quick start, badges, and placeholders for screenshots
+ROADMAP.md - Detailed feature roadmap with planned versions (1.1, 1.2, 2.0) and community priorities
+docs/FAQ.md - Extensive FAQ covering installation, features, troubleshooting, and philosophy
+docs/INSTALLATION.md - Platform-specific installation guide for Windows, macOS, and Linux
+CONTRIBUTING.md - Contribution guidelines, code style, and community standards
+SETUP.md - First-time setup guide for new users
+TEMPLATE_SETUP.md - Instructions for YOU on how to publish this to a public GitHub repo
+GitHub Templates
+.github/ISSUE_TEMPLATE/bug_report.md - Structured bug report template
+.github/ISSUE_TEMPLATE/feature_request.md - Feature request template with priority levels
+.github/pull_request_template.md - PR template with checklist
+Configuration
+.env.template - Environment configuration template
+LICENSE - MIT License for open source use
+docs/screenshots/README.md - Guidelines for adding screenshots
+Current Branch Status
+You're now on the template branch with all changes committed. Your personal data remains on the main branch.
+
+Next Steps
+When you're ready to publish:
+Take screenshots - Run npm run setup:student to create demo data, then capture screenshots
+Create a new public GitHub repository (e.g., research-project-tracker)
+Follow TEMPLATE_SETUP.md - It has step-by-step publishing instructions including:
+Replacing YOUR-USERNAME placeholders
+Pushing the template branch
+Setting up GitHub repository settings
+Creating your first release
+Switch back to your personal work:
+
+git checkout main
+Your template is now completely separate from your personal project tracker and ready for the research community!
