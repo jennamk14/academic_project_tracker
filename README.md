@@ -10,18 +10,27 @@
 
 ## ✨ Features
 
-- 🎯 **Kanban Board** - Visual task management with drag-and-drop
-- 📋 **Project Organization** - Manage multiple research projects simultaneously
-- 🏷️ **Smart Tagging** - Categorize tasks with custom, color-coded tags
+### Core Views
+- 📊 **Projects View** - High-level overview of all research projects with status and progress tracking
+- 📅 **Deadlines Tracker** - Track conference submissions, paper deadlines, and milestones with customizable conference lists
+- 🎯 **Kanban Board** - Visual task management with drag-and-drop, checklists, and resource links
+- 🎨 **Whiteboard** - Free-form brainstorming space for research ideas, meeting notes, and future project parking lot
+
+### Task Management
 - ✅ **Task Checklists** - Break down complex tasks into manageable subtasks
+- 🏷️ **Smart Tagging** - Categorize tasks with custom, color-coded tags
 - 🔗 **Resource Links** - Integrate with Google Docs, Overleaf, GitHub, and more
-- 📅 **Deadline Tracking** - Never miss important conference or paper deadlines
-- 🎯 **Goal Management** - Set and track monthly and semester-level objectives
-- 📊 **Multiple Views** - Kanban board, table view, and project overview
 - 🔍 **Smart Filtering** - Filter by project, tags, status, and priority
-- 🌓 **Dark Mode** - Easy on the eyes during late-night research sessions
+
+### Planning & Tracking
+- 🎯 **Goal Management** - Set and track monthly and semester-level objectives
+- 📈 **Progress Tracking** - Visual indicators for projects, tasks, and goals
+- ⏰ **Smart Notifications** - Customizable deadline reminders
+
+### Privacy & Control
 - 💾 **Self-Hosted** - All data stays on your machine - complete privacy
 - 📦 **No Account Required** - Install and start using immediately
+- 🌓 **Dark Mode** - Easy on the eyes during late-night research sessions
 
 ## 🚀 Quick Start
 
@@ -45,20 +54,28 @@ That's it! You're ready to start tracking your research.
 
 ## 📸 Screenshots
 
-### Kanban Board View
-*Visual task management with drag-and-drop functionality*
-![Kanban Board](docs/screenshots/kanban-board.png)
-
 ### Projects Overview
-*Manage all your research projects in one place*
+*High-level view of all research projects with status and progress tracking*
 ![Projects Overview](docs/screenshots/projects-overview.png)
 
+### Kanban Board
+*Visual task management with drag-and-drop, checklists, and resource links*
+![Kanban Board](docs/screenshots/kanban-board.png)
+
 ### Task Details
-*Rich task details with checklists, links, and tags*
+*Rich task details with checklists, resource links, and tags*
 ![Task Modal](docs/screenshots/task-modal.png)
 
+### Deadlines Tracker
+*Track conference submissions and paper deadlines with customizable lists*
+![Deadlines](docs/screenshots/deadlines.png)
+
+### Whiteboard
+*Brainstorming space for research ideas, meeting notes, and future projects*
+![Whiteboard](docs/screenshots/whiteboard.png)
+
 ### Goals Dashboard
-*Track monthly and long-term research goals*
+*Track monthly and semester-level research goals*
 ![Goals](docs/screenshots/goals.png)
 
 ## 🎯 Who Is This For?
@@ -91,6 +108,7 @@ That's it! You're ready to start tracking your research.
 
 ## 📚 Documentation
 
+- [Views Guide](docs/VIEWS_GUIDE.md) - Comprehensive guide to all views (Projects, Deadlines, Kanban, Whiteboard)
 - [Installation Guide](docs/INSTALLATION.md) - Detailed setup instructions
 - [User Guide](docs/USER_GUIDE.md) - Complete feature walkthrough
 - [Customization Guide](docs/CUSTOMIZATION.md) - Tailor it to your workflow

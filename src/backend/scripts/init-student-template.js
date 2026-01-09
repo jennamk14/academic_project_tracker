@@ -1,4 +1,4 @@
-import { getDatabase } from '../models/database.js';
+import { initializeDatabase } from '../models/database.js';
 import { Project } from '../models/Project.js';
 import { Task } from '../models/Task.js';
 import { Goal } from '../models/Goal.js';
@@ -9,6 +9,10 @@ async function initializeStudentTemplate() {
   console.log('📚 Initializing student research tracker...');
 
   try {
+    // Initialize database first
+    await initializeDatabase();
+    console.log('✓ Database initialized');
+
     // Create default tags
     const tags = await Promise.all([
       Tag.create({ name: 'reading', color: '#3b82f6' }),
@@ -66,24 +70,26 @@ async function initializeStudentTemplate() {
       priority: 'medium'
     });
 
-    // Create Monthly and Semester Goals
+    // Create Monthly and Yearly Goals
     const now = new Date();
     const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-    const endOfSemester = new Date(now.getFullYear(), 11, 31); // Adjust as needed
+    const endOfYear = new Date(now.getFullYear(), 11, 31);
 
     await Goal.create({
-      title: 'Monthly Goals',
-      description: 'Goals to accomplish this month',
-      category: 'monthly',
-      deadline: endOfMonth.toISOString(),
+      goalType: 'monthly',
+      title: 'Complete literature review',
+      description: 'Read and annotate 20 key papers in the field',
+      startDate: now.toISOString(),
+      endDate: endOfMonth.toISOString(),
       status: 'active'
     });
 
     await Goal.create({
-      title: 'Semester Goals',
-      description: 'Goals for this semester',
-      category: 'semester',
-      deadline: endOfSemester.toISOString(),
+      goalType: 'yearly',
+      title: 'Submit conference paper',
+      description: 'Complete research project and submit to major conference',
+      startDate: now.toISOString(),
+      endDate: endOfYear.toISOString(),
       status: 'active'
     });
 

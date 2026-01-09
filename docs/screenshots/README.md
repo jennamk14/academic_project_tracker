@@ -1,74 +1,32 @@
 # Screenshots
 
-Add application screenshots here to showcase features in the main README.
+This directory contains application screenshots for the main README.
 
-## Recommended Screenshots
+## Required Screenshots
 
-### 1. kanban-board.png
-- Main Kanban board view
-- Show all columns (To Do, In Progress, Review, Done)
-- Include sample tasks with tags, priorities, and due dates
-- Show the drag-and-drop functionality
+1. **projects-overview.png** - Projects page showing multiple projects with status and priority
+2. **kanban-board.png** - Kanban board with all columns and sample tasks
+3. **task-modal.png** - Task detail modal with checklists and resource links
+4. **deadlines.png** - Deadlines view with conference and task deadlines
+5. **whiteboard.png** - Whiteboard with brainstorming content and notes
+6. **goals.png** - Goals view with monthly and yearly goals
 
-### 2. table-view.png
-- Table view of tasks
-- Show filtering and sorting options
-- Display priority icons and status
+## Capturing Screenshots
 
-### 3. project-overview.png
-- Projects page showing multiple projects
-- Display project cards with status and next steps
-- Show project statistics
+For detailed instructions on capturing each screenshot, see [SCREENSHOT_GUIDE.md](../SCREENSHOT_GUIDE.md).
 
-### 4. task-modal.png
-- Task editing modal
-- Show all fields: title, description, checklist, tags, due date
-- Display link previews
-
-### 5. goals-page.png
-- Goals section
-- Show monthly and semester goals
-- Display goal progress
-
-## Screenshot Guidelines
-
-- **Resolution**: 1920x1080 or 1280x720 preferred
-- **Format**: PNG for best quality
-- **Content**: Use sample/demo data (no personal information)
-- **Theme**: Consider taking both light and dark mode screenshots
-
-## Taking Screenshots
-
-1. Run the app with sample data:
-   ```bash
-   npm run setup:student  # Creates demo data
-   npm run dev
-   ```
-
-2. Open http://localhost:5173
-
-3. Navigate to each section and take screenshots
-
-4. Save them in this directory with the names above
-
-## Compressing Images (Optional)
-
-To keep repository size small, consider compressing:
-
+**Quick setup:**
 ```bash
-# Using ImageOptim (macOS)
-# Or online tools like TinyPNG
-
-# Or command line:
-pngquant --quality=70-80 *.png
+npm run setup:student  # Load demo data
+npm run dev           # Start the app
+# Open http://localhost:3000 and capture screenshots
 ```
 
-## Current Status
+## Guidelines
 
-- [ ] kanban-board.png
-- [ ] table-view.png
-- [ ] project-overview.png
-- [ ] task-modal.png
-- [ ] goals-page.png
+- **Format**: PNG
+- **Resolution**: 1920x1080 or 1440x900 recommended
+- **Content**: Use demo data (no personal information)
+- **Size**: Optimize to keep under 1MB each
 
 Once screenshots are added, they will automatically appear in the main README.
