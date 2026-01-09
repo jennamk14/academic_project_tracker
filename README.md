@@ -70,6 +70,12 @@ That's it! You're ready to start tracking your research.
 *Track conference submissions and paper deadlines with customizable lists*
 ![Deadlines](docs/screenshots/deadlines.png)
 
+### Conference Deadline Tracker
+*Standalone dark-themed tracker for academic conference deadlines - customizable for your research field*
+![Conference Deadlines](docs/screenshots/conference-deadlines.png)
+
+> **Bonus Feature**: Includes a standalone HTML tracker for conference deadlines with auto-sorting, color-coded urgency, and countdown timers. See [deadlines/readme.md](deadlines/readme.md) for customization instructions.
+
 ### Whiteboard
 *Brainstorming space for research ideas, meeting notes, and future projects*
 ![Whiteboard](docs/screenshots/whiteboard.png)
@@ -97,7 +103,7 @@ That's it! You're ready to start tracking your research.
 ### Academic Workflow
 - Plan dissertation chapters
 - Track paper submissions and reviews
-- Manage conference deadlines
+- Manage conference deadlines (includes standalone tracker - see [deadlines/readme.md](deadlines/readme.md))
 - Organize teaching responsibilities
 
 ### Collaboration

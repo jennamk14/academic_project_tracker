@@ -10,7 +10,7 @@
 ### 1. Root Directory Setup
 
 ```bash
-cd /Users/kline.377/project_tracker
+cd project_tracker
 
 # Install root dependencies
 npm install
